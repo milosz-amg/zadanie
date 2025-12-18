@@ -1,0 +1,14 @@
+#cloud-config
+package_update: true
+packages:
+  - docker.io
+
+runcmd:
+  - mkdir -p /home/code-server-data/config
+  - mkdir -p /home/code-server-data/project
+  
+  - chown -R 1000:1000 /home/code-server-data
+  
+  - sh -c 'until docker info; do echo "Waiting..."; sleep 5; done'
+
+  - docker run -d --name=code-server --restart=unless-stopped -e PUID=1000 -e PGID=1000 -e TZ=Europe/Warsaw -e PASSWORD=admin -e SUDO_PASSWORD=admin -p 8080:8443 -v /home/code-server-data/config:/config -v /home/code-server-data/project:/config/workspace lscr.io/linuxserver/code-server:latest
